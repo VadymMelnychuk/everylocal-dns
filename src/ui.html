@@ -92,7 +92,7 @@
           <span class="suffix"><input id="name" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="photos"><span>.local</span></span>
         </label>
         <label><span data-t="fKind">Type</span>
-          <select id="kind"><option value="site" data-t="kSite">Website, no port</option><option value="host" data-t="kHost">Device, IP only</option></select>
+          <select id="kind"><option value="site" data-t="kSite">Website via proxy</option><option value="host" data-t="kHost">Device by IP</option></select>
         </label>
         <label><span data-t="fTarget">Points to</span>
           <input id="target" required autocomplete="off" autocapitalize="none" spellcheck="false">
@@ -115,9 +115,9 @@
 
       <h2>Сайт чи пристрій</h2>
       <dl>
-        <dt>Сайт, без порту</dt>
+        <dt>Сайт через проксі</dt>
         <dd>Ім’я веде на цю машину, а проксі на порту 80 пересилає запит на вказану адресу й порт. Так <code>http://photos.local</code> відкриває застосунок на <code>192.168.1.20:8080</code>. Працює лише HTTP. Ціль може бути на будь-якій машині в мережі.</dd>
-        <dt>Пристрій, лише IP</dt>
+        <dt>Пристрій за IP</dt>
         <dd>Ім’я просто веде на вказаний IP, як запис у файлі hosts. Проксі не бере участі, тож працює будь-що: HTTPS, SSH, SMB, принтер. Нестандартний порт пишеш сам: <code>https://nas.local:8443</code>.</dd>
       </dl>
       <p>Застосунок, який сам говорить HTTPS, додавай як пристрій: проксі HTTPS не обробляє.</p>
@@ -157,9 +157,9 @@
 
       <h2>Website or device</h2>
       <dl>
-        <dt>Website, no port</dt>
+        <dt>Website via proxy</dt>
         <dd>The name points to this machine, and the proxy on port 80 forwards the request to the address and port you give. So <code>http://photos.local</code> opens the app at <code>192.168.1.20:8080</code>. HTTP only. The target can be any machine on the network.</dd>
-        <dt>Device, IP only</dt>
+        <dt>Device by IP</dt>
         <dd>The name simply points to the IP, like a line in a hosts file. The proxy is not involved, so anything works: HTTPS, SSH, SMB, a printer. Add a non-standard port yourself: <code>https://nas.local:8443</code>.</dd>
       </dl>
       <p>An app that speaks HTTPS itself should be added as a device: the proxy does not handle HTTPS.</p>
@@ -201,24 +201,24 @@ const hints = { site: '192.168.1.20:8080', host: '192.168.1.10' };
 const T = {
   uk: {
     title: 'Локальні імена', navNames: 'Імена', navHelp: 'Довідка',
-    fName: 'Ім’я', fKind: 'Що це', fTarget: 'Куди веде', kSite: 'Сайт, без порту', kHost: 'Пристрій, лише IP',
+    fName: 'Ім’я', fKind: 'Що це', fTarget: 'Куди веде', kSite: 'Сайт через проксі', kHost: 'Пристрій за IP',
     add: 'Додати', save: 'Зберегти', cancel: 'Скасувати', edit: 'Змінити', del: 'Видалити',
     loading: 'Завантажую…', empty: 'Поки порожньо. Додай перше ім’я вище.', offline: 'Сервіс не відповідає.',
     stHost: 'лише ім’я', stUp: 'працює', stDown: 'не відповідає',
     confirmDel: (n) => `Видалити ${n}.local?`,
-    hintSite: 'Відкривається як http://ім’я.local, без порту. Проксі пересилає на вказану адресу, лише HTTP.',
-    hintHost: 'Ім’я веде прямо на цей IP. Будь-який протокол, порт за потреби пишеш сам.',
+    hintSite: 'Вкажи адресу застосунку з портом. Відкриватиметься як http://ім’я.local, порт пам’ятати не треба. Лише HTTP.',
+    hintHost: 'Вкажи лише IP. Ім’я веде прямо на нього, протокол будь-який; нестандартний порт допишеш у браузері сам.',
     moreHelp: 'Як імена працюють вдома і через Tailscale: <a href="#help">Довідка</a>.',
   },
   en: {
     title: 'Local names', navNames: 'Names', navHelp: 'Help',
-    fName: 'Name', fKind: 'Type', fTarget: 'Points to', kSite: 'Website, no port', kHost: 'Device, IP only',
+    fName: 'Name', fKind: 'Type', fTarget: 'Points to', kSite: 'Website via proxy', kHost: 'Device by IP',
     add: 'Add', save: 'Save', cancel: 'Cancel', edit: 'Edit', del: 'Delete',
     loading: 'Loading…', empty: 'Nothing here yet. Add the first name above.', offline: 'The service is not responding.',
     stHost: 'name only', stUp: 'up', stDown: 'not responding',
     confirmDel: (n) => `Delete ${n}.local?`,
-    hintSite: 'Opens as http://name.local with no port. The proxy forwards to the address you give, HTTP only.',
-    hintHost: 'The name points straight to this IP. Any protocol; add a port yourself if needed.',
+    hintSite: 'Give the app’s address with its port. It opens as http://name.local, no port to remember. HTTP only.',
+    hintHost: 'Give just the IP. The name points straight to it, any protocol; add a non-standard port in the browser yourself.',
     moreHelp: 'How names work at home and over Tailscale: <a href="#help">Help</a>.',
   },
 };

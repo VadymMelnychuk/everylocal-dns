@@ -64,8 +64,8 @@ The web UI is in English and Ukrainian and has a built-in help page.
 
 Every name has one of two types:
 
-- **Website, no port.** The name points to this machine, and the proxy on port 80 forwards to the address and port you give. `photos` → `192.168.1.20:8080` opens as `http://photos.local`. HTTP only.
-- **Device, IP only.** The name points straight to an IP, like a hosts file entry. The proxy is not involved, so HTTPS, SSH, SMB and anything else work. Add a non-standard port yourself: `https://nas.local:8443`.
+- **Website via proxy.** The name points to this machine, and the proxy on port 80 forwards to the address and port you give. `photos` → `192.168.1.20:8080` opens as `http://photos.local`. HTTP only.
+- **Device by IP.** The name points straight to an IP, like a hosts file entry. The proxy is not involved, so HTTPS, SSH, SMB and anything else work. Add a non-standard port yourself: `https://nas.local:8443`.
 
 An app that speaks HTTPS itself should be a device.
 

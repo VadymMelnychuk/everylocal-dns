@@ -59,8 +59,8 @@ export class Store {
     const port = +(url.port || (url.protocol === 'https:' ? 443 : 80));
     const self = [this.cfg.ip, 'localhost', '127.0.0.1'].includes(url.hostname);
     if (self && port === this.cfg.httpPort) throw new UserError({
-      uk: 'Це адреса самого проксі, вийшла б петля. Щоб ім’я просто вело на цю машину, вибери «Пристрій, лише IP».',
-      en: 'This is the proxy itself, it would loop. To point the name at this machine, choose “Device, IP only”.',
+      uk: 'Це адреса самого проксі, вийшла б петля. Щоб ім’я просто вело на цю машину, вибери «Пристрій за IP».',
+      en: 'This is the proxy itself, it would loop. To point the name at this machine, choose “Device by IP”.',
     });
     return url.origin;
   }
