@@ -1,0 +1,23 @@
+{
+  "name": "everylocal-dns",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local .local names that work the same at home (mDNS) and over Tailscale (unicast DNS), with a reverse proxy and a web UI",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "dns-packet": "^5.6.1"
+  },
+  "license": "Unlicense",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VadymMelnychuk/everylocal-dns.git"
+  }
+}

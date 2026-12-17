@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local names</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f4f6f5, #141817);
+    --card: light-dark(#ffffff, #1c2220);
+    --line: light-dark(#d9e0dd, #303937);
+    --text: light-dark(#18211e, #e6ecea);
+    --soft: light-dark(#596762, #9aa8a3);
+    --accent: light-dark(#0c6b52, #5fd0ab);
+    --on-accent: light-dark(#ffffff, #0d1a16);
+    --bad: light-dark(#b3321f, #ff9583);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 56rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-bottom: 1.5rem; }
+  h1 { font-size: 1.6rem; margin: 0; margin-right: auto; }
+  h2 { font-size: 1.05rem; margin: 1.5rem 0 .5rem; }
+  h2:first-child { margin-top: 0; }
+  nav, .lang { display: flex; gap: .25rem; }
+  nav a, .lang button { color: var(--soft); font-weight: 600; text-decoration: none; padding: .35rem .7rem; border-radius: 7px; border: 1px solid transparent; }
+  nav a[aria-current="page"], .lang button[aria-pressed="true"] { color: var(--text); background: var(--card); border-color: var(--line); }
+  .lang button { height: auto; background: none; font-size: .875rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; }
+  form { display: grid; grid-template-columns: 1fr 1.1fr 1.5fr auto; gap: .9rem; align-items: end; }
+  label { display: grid; gap: .3rem; font-size: .875rem; color: var(--soft); min-width: 0; }
+  input, select, button { font: inherit; color: var(--text); border: 1px solid var(--line); border-radius: 7px; height: 2.6rem; padding: 0 .7rem; background: var(--bg); min-width: 0; width: 100%; }
+  input[readonly] { color: var(--soft); }
+  .suffix { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); padding-right: .7rem; height: 2.6rem; }
+  .suffix input { border: 0; background: none; height: 100%; }
+  .suffix:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .suffix input:focus { outline: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { width: auto; cursor: pointer; padding: 0 1rem; white-space: nowrap; }
+  button.main { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+  button.small { height: 2.2rem; font-size: .875rem; background: none; }
+  button:disabled { opacity: .6; cursor: default; }
+  #kindHint { margin: .8rem 0 0; font-size: .875rem; }
+  #error { color: var(--bad); margin: .8rem 0 0; }
+  #error:empty { display: none; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  #list li { display: grid; grid-template-columns: 1fr 1.4fr 8rem auto; gap: 1rem; align-items: center; padding: .8rem 0; border-top: 1px solid var(--line); }
+  #list li:first-child { border-top: 0; padding-top: 0; }
+  #list li:last-child { padding-bottom: 0; }
+  #list li > * { min-width: 0; overflow-wrap: anywhere; }
+  a { color: var(--accent); font-weight: 600; }
+  .soft { color: var(--soft); }
+  .down { color: var(--bad); }
+  .acts { display: flex; gap: .5rem; justify-content: flex-end; }
+  code { font: .92em ui-monospace, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: .1em .4em; overflow-wrap: anywhere; }
+  p, li, dd { max-width: 46rem; }
+  p { margin: .4rem 0; }
+  #helpPage ol, #helpPage ul { margin: .4rem 0; padding-left: 1.4rem; }
+  #helpPage ul { list-style: disc; }
+  #helpPage li { margin: .25rem 0; }
+  dl { margin: .4rem 0; }
+  dt { font-weight: 600; margin-top: .6rem; }
+  dd { margin: .15rem 0 0 1.4rem; }
+  [hidden] { display: none !important; }
+  @media (max-width: 44rem) {
+    form { grid-template-columns: 1fr; }
+    #list li { grid-template-columns: 1fr auto; gap: .2rem 1rem; }
+    #list li .target, #list li .state { grid-column: 1; }
+    #list li .acts { grid-column: 2; grid-row: 1 / span 3; flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 data-t="title">Local names</h1>
+    <nav>
+      <a href="#" id="navNames" data-t="navNames">Names</a>
+      <a href="#help" id="navHelp" data-t="navHelp">Help</a>
+    </nav>
+    <span class="lang" role="group" aria-label="Language / Мова">
+      <button type="button" data-lang="uk" lang="uk">UA</button>
+      <button type="button" data-lang="en" lang="en">EN</button>
+    </span>
+  </header>
+
+  <div id="names">
+    <section class="card">
+      <form id="form">
+        <label><span data-t="fName">Name</span>
+          <span class="suffix"><input id="name" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="photos"><span>.local</span></span>
+        </label>
+        <label><span data-t="fKind">Type</span>
+          <select id="kind"><option value="site" data-t="kSite">Website, no port</option><option value="host" data-t="kHost">Device, IP only</option></select>
+        </label>
+        <label><span data-t="fTarget">Points to</span>
+          <input id="target" required autocomplete="off" autocapitalize="none" spellcheck="false">
+        </label>
+        <span class="acts"><button class="main" id="submit">Add</button><button type="button" id="cancel" hidden data-t="cancel">Cancel</button></span>
+      </form>
+      <p id="kindHint" class="soft"></p>
+      <p id="error" role="alert"></p>
+    </section>
+
+    <section class="card"><ul id="list"><li class="soft" data-t="loading">Loading…</li></ul></section>
+
+    <p class="soft" data-t="moreHelp">How names work at home and over Tailscale: <a href="#help">Help</a>.</p>
+  </div>
+
+  <section id="helpPage" class="card" hidden>
+    <div lang="uk" data-only="uk">
+      <h2>Як це працює</h2>
+      <p>Сервіс віддає імена <code>*.local</code> двома способами. У домашній мережі через mDNS, як принтери чи Home Assistant: на роутері й на пристроях нічого налаштовувати не треба. Для пристроїв поза домом, підключених через Tailscale, ті самі імена віддає звичайний DNS-сервер.</p>
+
+      <h2>Сайт чи пристрій</h2>
+      <dl>
+        <dt>Сайт, без порту</dt>
+        <dd>Ім’я веде на цю машину, а проксі на порту 80 пересилає запит на вказану адресу й порт. Так <code>http://photos.local</code> відкриває застосунок на <code>192.168.1.20:8080</code>. Працює лише HTTP. Ціль може бути на будь-якій машині в мережі.</dd>
+        <dt>Пристрій, лише IP</dt>
+        <dd>Ім’я просто веде на вказаний IP, як запис у файлі hosts. Проксі не бере участі, тож працює будь-що: HTTPS, SSH, SMB, принтер. Нестандартний порт пишеш сам: <code>https://nas.local:8443</code>.</dd>
+      </dl>
+      <p>Застосунок, який сам говорить HTTPS, додавай як пристрій: проксі HTTPS не обробляє.</p>
+
+      <h2>Лише домашня мережа</h2>
+      <ol>
+        <li>Додай ім’я на вкладці «Імена».</li>
+        <li>Відкрий його з будь-якого пристрою в тій самій мережі. macOS, iOS, Windows 10 і новіші та більшість дистрибутивів Linux розуміють <code>.local</code> без налаштувань.</li>
+      </ol>
+      <p>Якщо ім’я не відкривається:</p>
+      <ul>
+        <li>пристрій має бути в тій самій підмережі (<code data-v="subnet"></code>): mDNS не проходить між VLAN і з гостьової Wi‑Fi;</li>
+        <li>на роутері не має бути ізоляції клієнтів чи фільтрації multicast;</li>
+        <li>на цій машині мають бути відкриті UDP 5353, а для сайтів ще TCP 80;</li>
+        <li>деякі браузери на Android не розв’язують <code>.local</code>. Тоді відкривай за IP або через Tailscale.</li>
+      </ul>
+
+      <h2>Домашня мережа і Tailscale</h2>
+      <p>Поза домом mDNS не працює, тому ті самі імена віддає DNS-сервер на <code data-v="ip"></code>, порт 53. Tailscale питатиме його лише про домен <code>local</code>. Налаштовується один раз:</p>
+      <ol>
+        <li>Машина з цим сервісом роздає домашню підмережу в tailnet: <code>sudo tailscale set --advertise-routes=<span data-v="subnet"></span></code>. Маршрут треба схвалити в адмін-консолі Tailscale: Machines → Edit route settings.</li>
+        <li>Адмін-консоль → DNS → Nameservers → Add nameserver → Custom. Адреса <code data-v="ip"></code>, увімкни Restrict to domain, домен <code>local</code>.</li>
+        <li>На клієнтах Linux виконай <code>sudo tailscale set --accept-routes</code>. Інші системи приймають маршрути самі.</li>
+        <li>Вимкни й увімкни Tailscale на клієнті, щоб він підхопив новий DNS.</li>
+      </ol>
+      <p data-if="alt">Запасний варіант: якщо якийсь пристрій не питає DNS про <code>.local</code>, додай так само домен <code data-v="alt"></code>. Кожне ім’я працює і як <code>ім’я.<span data-v="alt"></span></code>, але лише через Tailscale.</p>
+      <p>Імена інших пристроїв домашньої мережі, як-от <code>homeassistant.local</code>, теж працюють через Tailscale: сервіс сам питає їх по mDNS.</p>
+      <p>Обмеження: якщо мережа, з якої ти підключаєшся, теж <code data-v="subnet"></code>, маршрути перетнуться і домашні адреси можуть не відкриватися.</p>
+
+      <h2>Безпека</h2>
+      <p>Без пароля змінювати імена може кожен, хто є в домашній мережі або в tailnet. Пароль задається змінною <code>UI_PASSWORD</code> у <code>docker-compose.yml</code>.</p>
+    </div>
+
+    <div lang="en" data-only="en">
+      <h2>How it works</h2>
+      <p>The service answers <code>*.local</code> names in two ways. At home it uses mDNS, like printers or Home Assistant do, so the router and the devices need no setup. For devices away from home that connect over Tailscale, a regular DNS server answers the same names.</p>
+
+      <h2>Website or device</h2>
+      <dl>
+        <dt>Website, no port</dt>
+        <dd>The name points to this machine, and the proxy on port 80 forwards the request to the address and port you give. So <code>http://photos.local</code> opens the app at <code>192.168.1.20:8080</code>. HTTP only. The target can be any machine on the network.</dd>
+        <dt>Device, IP only</dt>
+        <dd>The name simply points to the IP, like a line in a hosts file. The proxy is not involved, so anything works: HTTPS, SSH, SMB, a printer. Add a non-standard port yourself: <code>https://nas.local:8443</code>.</dd>
+      </dl>
+      <p>An app that speaks HTTPS itself should be added as a device: the proxy does not handle HTTPS.</p>
+
+      <h2>Home network only</h2>
+      <ol>
+        <li>Add a name on the Names tab.</li>
+        <li>Open it from any device on the same network. macOS, iOS, Windows 10 and later, and most Linux distributions understand <code>.local</code> out of the box.</li>
+      </ol>
+      <p>If a name does not open:</p>
+      <ul>
+        <li>the device must be on the same subnet (<code data-v="subnet"></code>): mDNS does not cross VLANs or a guest Wi‑Fi;</li>
+        <li>the router must not isolate clients or filter multicast;</li>
+        <li>this machine must accept UDP 5353, and TCP 80 for websites;</li>
+        <li>some Android browsers do not resolve <code>.local</code>. Use the IP or Tailscale there.</li>
+      </ul>
+
+      <h2>Home network and Tailscale</h2>
+      <p>mDNS does not work away from home, so a DNS server on <code data-v="ip"></code>, port 53, answers the same names. Tailscale asks it only about the <code>local</code> domain. One-time setup:</p>
+      <ol>
+        <li>The machine running this service shares the home subnet with the tailnet: <code>sudo tailscale set --advertise-routes=<span data-v="subnet"></span></code>. Approve the route in the Tailscale admin console: Machines → Edit route settings.</li>
+        <li>Admin console → DNS → Nameservers → Add nameserver → Custom. Address <code data-v="ip"></code>, turn on Restrict to domain, domain <code>local</code>.</li>
+        <li>On Linux clients run <code>sudo tailscale set --accept-routes</code>. Other systems accept routes on their own.</li>
+        <li>Turn Tailscale off and on again on the client so it picks up the new DNS.</li>
+      </ol>
+      <p data-if="alt">Fallback: if a device does not ask DNS about <code>.local</code>, add the domain <code data-v="alt"></code> the same way. Every name then also works as <code>name.<span data-v="alt"></span></code>, over Tailscale only.</p>
+      <p>Names of other devices on the home network, such as <code>homeassistant.local</code>, also work over Tailscale: the service looks them up over mDNS.</p>
+      <p>Limitation: if the network you connect from is also <code data-v="subnet"></code>, the routes overlap and home addresses may not open.</p>
+
+      <h2>Security</h2>
+      <p>Without a password, anyone on the home network or in the tailnet can change names. Set one with <code>UI_PASSWORD</code> in <code>docker-compose.yml</code>.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const hints = { site: '192.168.1.20:8080', host: '192.168.1.10' };
+const T = {
+  uk: {
+    title: 'Локальні імена', navNames: 'Імена', navHelp: 'Довідка',
+    fName: 'Ім’я', fKind: 'Що це', fTarget: 'Куди веде', kSite: 'Сайт, без порту', kHost: 'Пристрій, лише IP',
+    add: 'Додати', save: 'Зберегти', cancel: 'Скасувати', edit: 'Змінити', del: 'Видалити',
+    loading: 'Завантажую…', empty: 'Поки порожньо. Додай перше ім’я вище.', offline: 'Сервіс не відповідає.',
+    stHost: 'лише ім’я', stUp: 'працює', stDown: 'не відповідає',
+    confirmDel: (n) => `Видалити ${n}.local?`,
+    hintSite: 'Відкривається як http://ім’я.local, без порту. Проксі пересилає на вказану адресу, лише HTTP.',
+    hintHost: 'Ім’я веде прямо на цей IP. Будь-який протокол, порт за потреби пишеш сам.',
+    moreHelp: 'Як імена працюють вдома і через Tailscale: <a href="#help">Довідка</a>.',
+  },
+  en: {
+    title: 'Local names', navNames: 'Names', navHelp: 'Help',
+    fName: 'Name', fKind: 'Type', fTarget: 'Points to', kSite: 'Website, no port', kHost: 'Device, IP only',
+    add: 'Add', save: 'Save', cancel: 'Cancel', edit: 'Edit', del: 'Delete',
+    loading: 'Loading…', empty: 'Nothing here yet. Add the first name above.', offline: 'The service is not responding.',
+    stHost: 'name only', stUp: 'up', stDown: 'not responding',
+    confirmDel: (n) => `Delete ${n}.local?`,
+    hintSite: 'Opens as http://name.local with no port. The proxy forwards to the address you give, HTTP only.',
+    hintHost: 'The name points straight to this IP. Any protocol; add a port yourself if needed.',
+    moreHelp: 'How names work at home and over Tailscale: <a href="#help">Help</a>.',
+  },
+};
+const saved = localStorage.getItem('lang');
+let lang = T[saved] ? saved : /^uk\b/i.test(navigator.language) ? 'uk' : 'en';
+const t = (k) => T[lang][k];
+let port = '';
+let names = null;
+
+function el(tag, props = {}, ...kids) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+}
+
+async function api(method, name, body) {
+  const r = await fetch('/api/names' + (name ? '/' + encodeURIComponent(name) : ''), {
+    method, body: body && JSON.stringify(body), headers: { 'accept-language': lang },
+  });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+
+function setLang(next) {
+  lang = next;
+  localStorage.setItem('lang', lang);
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  for (const n of document.querySelectorAll('[data-t]')) {
+    const v = t(n.dataset.t);
+    if (v.includes('<')) n.innerHTML = v; else n.textContent = v;
+  }
+  for (const n of document.querySelectorAll('[data-only]')) n.hidden = n.dataset.only !== lang;
+  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === lang);
+  $('submit').textContent = $('name').readOnly ? t('save') : t('add');
+  $('error').textContent = '';
+  showHint();
+  render();
+}
+
+function showHint() {
+  $('kindHint').textContent = $('kind').value === 'host' ? t('hintHost') : t('hintSite');
+  $('target').placeholder = hints[$('kind').value];
+}
+
+function row(e) {
+  const title = e.kind === 'site'
+    ? el('a', { href: `http://${e.name}.local${port}/`, target: '_blank', rel: 'noopener', textContent: `${e.name}.local` })
+    : el('strong', { textContent: `${e.name}.local` });
+  const state = e.kind === 'host' ? ['soft', t('stHost')] : e.up ? ['soft', t('stUp')] : ['down', t('stDown')];
+  const del = el('button', { type: 'button', className: 'small', textContent: t('del') });
+  del.onclick = async () => {
+    if (!confirm(t('confirmDel')(e.name))) return;
+    try { await api('DELETE', e.name); } catch (x) { $('error').textContent = x.message; }
+    if ($('name').readOnly && $('name').value === e.name) reset();
+    load();
+  };
+  const edit = el('button', { type: 'button', className: 'small', textContent: t('edit') });
+  edit.onclick = () => {
+    $('name').value = e.name; $('name').readOnly = true;
+    $('kind').value = e.kind; $('target').value = e.target.replace(/^http:\/\//, '');
+    $('submit').textContent = t('save'); $('cancel').hidden = false; $('error').textContent = '';
+    showHint();
+    $('target').focus();
+  };
+  return el('li', {}, title,
+    el('span', { className: 'target', textContent: e.target.replace(/^http:\/\//, '') }),
+    el('span', { className: `state ${state[0]}`, textContent: state[1] }),
+    el('span', { className: 'acts' }, edit, del));
+}
+
+function render() {
+  if (names === null) return;
+  if (names === false) return $('list').replaceChildren(el('li', { className: 'down', textContent: t('offline') }));
+  $('list').replaceChildren(...(names.length ? names.map(row) : [el('li', { className: 'soft', textContent: t('empty') })]));
+}
+
+async function load() {
+  try {
+    const s = await api('GET');
+    port = s.port;
+    names = s.names;
+    const vals = { ip: s.ip, subnet: s.subnet, alt: s.altDomain };
+    for (const n of document.querySelectorAll('[data-v]')) n.textContent = vals[n.dataset.v] ?? '';
+    for (const n of document.querySelectorAll('[data-if="alt"]')) n.hidden = !s.altDomain;
+  } catch { names = false; }
+  render();
+}
+
+function reset() {
+  $('form').reset(); $('name').readOnly = false;
+  $('submit').textContent = t('add'); $('cancel').hidden = true; $('error').textContent = '';
+  showHint();
+}
+
+function route() {
+  const help = location.hash === '#help';
+  $('helpPage').hidden = !help;
+  window.scrollTo(0, 0);
+  $('names').hidden = help;
+  for (const [n, on] of [[$('navHelp'), help], [$('navNames'), !help]]) {
+    if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
+  }
+}
+
+for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => setLang(b.dataset.lang);
+$('navNames').onclick = (ev) => { ev.preventDefault(); history.pushState(null, '', location.pathname); route(); };
+window.addEventListener('hashchange', route);
+window.addEventListener('popstate', route);
+$('cancel').onclick = reset;
+$('kind').onchange = showHint;
+$('form').onsubmit = async (ev) => {
+  ev.preventDefault();
+  $('submit').disabled = true; $('error').textContent = '';
+  try {
+    await api('PUT', $('name').value.trim(), { kind: $('kind').value, target: $('target').value });
+    reset();
+    await load();
+  } catch (x) { $('error').textContent = x.message; }
+  $('submit').disabled = false;
+};
+
+setLang(lang);
+reset();
+route();
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>

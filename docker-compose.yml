@@ -1,0 +1,21 @@
+services:
+  everylocal-dns:
+    build: .
+    container_name: everylocal-dns
+    network_mode: host            # mDNS needs the host network to reach the LAN
+    restart: unless-stopped
+    environment:
+      LAN_IP: ${LAN_IP:-}         # this machine's LAN address; empty = first non-virtual interface
+      HTTP_PORT: ${HTTP_PORT:-80} # proxy port: names open without a port on 80
+      UI_NAME: ${UI_NAME:-dns}    # the UI lives at http://dns.local
+      ALT_DOMAIN: ${ALT_DOMAIN-lan}       # fallback domain over Tailscale: photos.lan; empty = off
+      UI_PASSWORD: ${UI_PASSWORD:-}       # empty = no password
+    volumes:
+      - data:/data
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  data:
