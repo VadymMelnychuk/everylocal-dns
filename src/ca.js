@@ -133,6 +133,7 @@ export class CA {
     this.cert = new X509Certificate(this.pem);
     this.subject = this.cert.subject.match(/CN=(.*)/)?.[1] ?? '';
     this.fingerprint = this.cert.fingerprint256;
+    this.sha1 = this.cert.fingerprint; // what Windows shows as the thumbprint
   }
 
   /** PEM key and certificate for these names (DNS names and IPv4), cached until close to expiry. */

@@ -78,7 +78,7 @@ On first start the service creates a root certificate in the `data` volume and t
 
 1. Open the Help tab in the UI and press Download the root certificate (or fetch `http://dns.local/ca.crt`).
 2. Install it as a trusted root. The Help tab has steps for Windows, macOS, iPhone and iPad, Android, Linux and Firefox.
-3. Compare the SHA-256 fingerprint shown on the Help tab with the installed one.
+3. Compare the fingerprint shown on the Help tab with the one the system shows: SHA-1 on Windows, SHA-256 elsewhere.
 
 The root is name-constrained: it can only vouch for names under `.local` (and `ALT_DOMAIN`) and for private IP ranges, so even a stolen key cannot impersonate an outside site. Removing `ca.key` and `ca.crt` from the volume makes a new root that has to be installed again.
 

@@ -237,7 +237,7 @@ export class Http {
   async #state() {
     const names = await Promise.all(this.store.list().map(async (e) =>
       ({ ...e, up: e.kind === 'site' ? await isOpen(e.target) : null })));
-    const tlsInfo = this.https ? { port: this.httpsPortSuffix, fingerprint: this.ca.fingerprint } : null;
+    const tlsInfo = this.https ? { port: this.httpsPortSuffix, fingerprint: this.ca.fingerprint, sha1: this.ca.sha1 } : null;
     return { names, ip: this.cfg.ip, subnet: this.cfg.subnet, port: this.port, altDomain: this.cfg.altDomain, https: tlsInfo };
   }
 }

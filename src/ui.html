@@ -152,7 +152,7 @@
         <h2>HTTPS і кореневий сертифікат</h2>
         <p>Сервіс сам є локальним центром сертифікації: для кожного сайту він видає сертифікат на льоту. Щоб браузер йому довіряв, один раз встанови на пристрій кореневий сертифікат.</p>
         <p><a class="button" href="/ca.crt">Завантажити кореневий сертифікат</a></p>
-        <p class="soft">Відбиток SHA-256, звір після встановлення: <code data-v="fingerprint"></code></p>
+        <p class="soft">Звір відбиток із тим, що покаже система. Windows показує SHA-1: <code data-v="sha1"></code>. macOS та інші показують SHA-256: <code data-v="fingerprint"></code></p>
         <dl>
           <dt>Windows</dt>
           <dd>Відкрий файл → «Установити сертифікат» → «Поточний користувач» → «Помістити всі сертифікати в таке сховище» → «Довірені кореневі центри сертифікації». Chrome і Edge беруть його звідти. Перезапусти браузер.</dd>
@@ -216,7 +216,7 @@
         <h2>HTTPS and the root certificate</h2>
         <p>The service is its own local certificate authority: it issues a certificate for every website on the fly. For browsers to trust it, install the root certificate on each device once.</p>
         <p><a class="button" href="/ca.crt">Download the root certificate</a></p>
-        <p class="soft">SHA-256 fingerprint, compare after installing: <code data-v="fingerprint"></code></p>
+        <p class="soft">Compare the fingerprint with what the system shows. Windows shows SHA-1: <code data-v="sha1"></code>. macOS and others show SHA-256: <code data-v="fingerprint"></code></p>
         <dl>
           <dt>Windows</dt>
           <dd>Open the file → Install Certificate → Current User → Place all certificates in the following store → Trusted Root Certification Authorities. Chrome and Edge use it from there. Restart the browser.</dd>
@@ -350,7 +350,7 @@ async function load() {
     port = s.port;
     tlsPort = s.https ? s.https.port : null;
     names = s.names;
-    const vals = { ip: s.ip, subnet: s.subnet, alt: s.altDomain, fingerprint: s.https?.fingerprint };
+    const vals = { ip: s.ip, subnet: s.subnet, alt: s.altDomain, fingerprint: s.https?.fingerprint, sha1: s.https?.sha1 };
     for (const n of document.querySelectorAll('[data-v]')) n.textContent = vals[n.dataset.v] ?? '';
     for (const n of document.querySelectorAll('[data-if="alt"]')) n.hidden = !s.altDomain;
     for (const n of document.querySelectorAll('[data-if="https"]')) n.hidden = !s.https;
