@@ -7,6 +7,7 @@ services:
     environment:
       LAN_IP: ${LAN_IP:-}         # this machine's LAN address; empty = first non-virtual interface
       HTTP_PORT: ${HTTP_PORT:-80} # proxy port: names open without a port on 80
+      HTTPS_PORT: ${HTTPS_PORT-443}       # HTTPS with the local CA; empty = off
       UI_NAME: ${UI_NAME:-dns}    # the UI lives at http://dns.local
       ALT_DOMAIN: ${ALT_DOMAIN-lan}       # fallback domain over Tailscale: photos.lan; empty = off
       UI_PASSWORD: ${UI_PASSWORD:-}       # empty = no password

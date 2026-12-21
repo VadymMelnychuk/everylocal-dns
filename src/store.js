@@ -58,7 +58,7 @@ export class Store {
     if (url.hostname.endsWith('.local')) throw new UserError({ uk: 'Ціль задай IP-адресою, не .local-іменем.', en: 'Use an IP address as the target, not a .local name.' });
     const port = +(url.port || (url.protocol === 'https:' ? 443 : 80));
     const self = [this.cfg.ip, 'localhost', '127.0.0.1'].includes(url.hostname);
-    if (self && port === this.cfg.httpPort) throw new UserError({
+    if (self && (port === this.cfg.httpPort || port === this.cfg.httpsPort)) throw new UserError({
       uk: 'Це адреса самого проксі, вийшла б петля. Щоб ім’я просто вело на цю машину, вибери «Пристрій за IP».',
       en: 'This is the proxy itself, it would loop. To point the name at this machine, choose “Device by IP”.',
     });

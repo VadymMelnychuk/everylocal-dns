@@ -1,5 +1,6 @@
 import http from 'node:http';
 import https from 'node:https';
+import tls from 'node:tls';
 import net from 'node:net';
 import fs from 'node:fs';
 import { createHash, timingSafeEqual } from 'node:crypto';
@@ -20,31 +21,71 @@ const message = (lang, title, text, link) => `<!doctype html><html lang="${lang}
 <p><a href="${esc(link)}">${lang === 'uk' ? 'Відкрити список імен' : 'Open the list of names'}</a></p>`;
 
 export class Http {
-  constructor(cfg, store, mdns) {
-    Object.assign(this, { cfg, store, mdns });
+  #contexts = new Map();
+
+  constructor(cfg, store, mdns, ca = null) {
+    Object.assign(this, { cfg, store, mdns, ca });
     this.port = cfg.httpPort === 80 ? '' : `:${cfg.httpPort}`;
+    this.httpsPortSuffix = cfg.httpsPort === 443 ? '' : `:${cfg.httpsPort}`;
     this.uiUrl = `http://${cfg.uiName}.local${this.port}/`;
+    this.https = false;
   }
 
   async start() {
-    const server = http.createServer((req, res) => {
+    const handle = (req, res) => {
       this.#route(req, res).catch((e) => {
         if (!(e instanceof UserError)) console.error('HTTP:', e);
         const text = e instanceof UserError ? e : new UserError({ uk: 'Внутрішня помилка', en: 'Internal error' }, 500);
         if (!res.headersSent) this.#json(res, text.status, { error: text.in(langOf(req)) });
       });
-    });
-    server.requestTimeout = 0; // long uploads through the proxy
-    server.on('upgrade', (req, socket, head) => this.#upgrade(req, socket, head));
-    await new Promise((ok, fail) => {
-      server.once('error', fail);
-      server.listen(this.cfg.httpPort, this.cfg.ip, ok);
-    });
+    };
+    const listen = (server, port) => {
+      server.requestTimeout = 0; // long uploads through the proxy
+      server.on('upgrade', (req, socket, head) => this.#upgrade(req, socket, head));
+      return new Promise((ok, fail) => {
+        server.once('error', fail);
+        server.listen(port, this.cfg.ip, ok);
+      });
+    };
+    await listen(http.createServer(handle), this.cfg.httpPort);
+    if (!this.ca) return;
+    const secure = https.createServer({
+      SNICallback: (servername, done) => done(null, this.#context(servername)),
+      ...this.ca.leaf(this.#sans(this.cfg.uiName, true)), // clients that send no SNI, e.g. https://<IP>
+    }, handle);
+    // HTTPS is a bonus: if its port is taken, names, DNS and plain HTTP still work.
+    try {
+      await listen(secure, this.cfg.httpsPort);
+      this.https = true;
+    } catch (e) {
+      console.error(`HTTPS off: port ${this.cfg.httpsPort} on ${this.cfg.ip} is taken (${e.code ?? e.message}).`);
+    }
+  }
+
+  /** Certificate names for a label: name.local, name.<alt>, plus the IP for the UI. */
+  #sans(label, withIp = false) {
+    return [`${label}.local`, ...(this.cfg.altDomain ? [`${label}.${this.cfg.altDomain}`] : []), ...(withIp ? [this.cfg.ip] : [])];
+  }
+
+  /** TLS context for an SNI name: a certificate only for our own names, the UI one otherwise. */
+  #context(servername) {
+    const label = this.#labelOf(servername ?? '');
+    const ours = label && label !== this.cfg.uiName && this.store.get(label);
+    const sans = ours ? this.#sans(label) : this.#sans(this.cfg.uiName, true);
+    const leaf = this.ca.leaf(sans);
+    const id = sans.join(',');
+    const hit = this.#contexts.get(id);
+    if (hit?.leaf === leaf) return hit.context;
+    const context = tls.createSecureContext(leaf);
+    this.#contexts.set(id, { leaf, context });
+    return context;
   }
 
   /** Host header -> bare label; '' when the request came to the IP itself. */
-  #label(req) {
-    const host = (req.headers.host ?? '').toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
+  #label(req) { return this.#labelOf(req.headers.host ?? ''); }
+
+  #labelOf(raw) {
+    const host = raw.toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
     if (host === this.cfg.ip) return '';
     for (const zone of ['local', this.cfg.altDomain]) {
       if (zone && host.endsWith(`.${zone}`)) return host.slice(0, -zone.length - 1);
@@ -73,7 +114,7 @@ export class Http {
     const from = req.socket.remoteAddress;
     headers['x-forwarded-for'] = [req.headers['x-forwarded-for'], from].filter(Boolean).join(', ');
     headers['x-forwarded-host'] = req.headers.host;
-    headers['x-forwarded-proto'] = 'http';
+    headers['x-forwarded-proto'] = req.socket.encrypted ? 'https' : 'http';
     const lib = url.protocol === 'https:' ? https : http;
     return lib.request({
       host: url.hostname, port: url.port || undefined, method: req.method, path: req.url, headers,
@@ -151,6 +192,15 @@ export class Http {
   // Changes go only through PUT and DELETE: a foreign site cannot send those without a CORS
   // preflight, which this server never approves.
   async #ui(req, res) {
+    const path = new URL(req.url, 'http://x').pathname;
+    if (req.method === 'GET' && path === '/ca.crt' && this.ca) { // public by nature, so no password
+      res.writeHead(200, {
+        'content-type': 'application/x-x509-ca-cert',
+        'content-disposition': 'attachment; filename="everylocal-dns-ca.crt"',
+        'cache-control': 'no-store',
+      });
+      return res.end(this.ca.pem);
+    }
     if (!this.#authorized(req)) {
       res.writeHead(401, { 'www-authenticate': 'Basic realm="everylocal-dns", charset="UTF-8"' });
       return res.end();
@@ -187,7 +237,8 @@ export class Http {
   async #state() {
     const names = await Promise.all(this.store.list().map(async (e) =>
       ({ ...e, up: e.kind === 'site' ? await isOpen(e.target) : null })));
-    return { names, ip: this.cfg.ip, subnet: this.cfg.subnet, port: this.port, altDomain: this.cfg.altDomain };
+    const tlsInfo = this.https ? { port: this.httpsPortSuffix, fingerprint: this.ca.fingerprint } : null;
+    return { names, ip: this.cfg.ip, subnet: this.cfg.subnet, port: this.port, altDomain: this.cfg.altDomain, https: tlsInfo };
   }
 }
 

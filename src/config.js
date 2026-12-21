@@ -30,6 +30,7 @@ export function loadConfig(env = process.env) {
     subnet: `${toIp(net)}/${toInt(lan.netmask).toString(2).replace(/0/g, '').length}`,
     inLan: (ip) => ((toInt(ip) & mask) >>> 0) === net,
     httpPort: +(env.HTTP_PORT || 80),
+    httpsPort: +(env.HTTPS_PORT ?? 443) || 0, // empty or 0 turns HTTPS and the local CA off
     dnsPort: +(env.DNS_PORT || 53),
     uiName: (env.UI_NAME || 'dns').toLowerCase(),
     // Every name is served as <name>.local and, over unicast DNS only, as <name>.<altDomain>.

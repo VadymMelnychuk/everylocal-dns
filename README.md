@@ -10,16 +10,18 @@ One container on a small always-on machine (a Raspberry Pi, an Orange Pi, a NAS)
 |---|---|
 | At home | mDNS on port 5353. No changes on the router or on the devices |
 | Away, with Tailscale on | a regular DNS server on port 53, through Tailscale split DNS |
-| Both | a reverse proxy on port 80 picks the right app by name, so no port in the address |
+| Both | a reverse proxy on ports 80 and 443 picks the right app by name, so no port in the address |
 
 Names of other devices on the home network, such as `homeassistant.local`, also work over Tailscale: the service looks them up over mDNS for you.
+
+It is also a local certificate authority: install its root certificate once per device, and every `https://name.local` is trusted.
 
 The web UI is in English and Ukrainian and has a built-in help page.
 
 ## Requirements
 
 - Linux with Docker and Docker Compose. Host networking is required, so Docker Desktop on Windows or macOS will not reach the LAN with mDNS.
-- Free ports on the machine's LAN address: 53 (DNS, UDP and TCP) and 80 (proxy). Port 5353 is shared with avahi if it runs.
+- Free ports on the machine's LAN address: 53 (DNS, UDP and TCP), 80 and 443 (proxy). Port 5353 is shared with avahi if it runs.
 - For access away from home: Tailscale on this machine, set up as a subnet router.
 
 ## Setup
@@ -34,14 +36,14 @@ The web UI is in English and Ukrainian and has a built-in help page.
 
    Without `LAN_IP` the service takes the first non-virtual interface.
 
-2. Make sure ports 53 and 80 are free:
+2. Make sure ports 53, 80 and 443 are free:
 
    ```bash
-   sudo ss -lntup '( sport = :53 or sport = :80 )'
+   sudo ss -lntup '( sport = :53 or sport = :80 or sport = :443 )'
    ```
 
-   `127.0.0.53:53` from systemd-resolved does not get in the way. Anything on `0.0.0.0:53` or `0.0.0.0:80` does. On many single-board computer images that is `dnsmasq`; if nothing on the machine uses it, turn it off with `sudo systemctl disable --now dnsmasq`.
-   If port 80 is taken and cannot be freed, set another `HTTP_PORT`; names will then open with that port.
+   `127.0.0.53:53` from systemd-resolved does not get in the way. Anything on `0.0.0.0` on those ports does. On many single-board computer images that is `dnsmasq`; if nothing on the machine uses it, turn it off with `sudo systemctl disable --now dnsmasq`.
+   If port 80 or 443 is taken and cannot be freed, set another `HTTP_PORT` or `HTTPS_PORT`; names will then open with that port. If 443 is taken at start, the service runs without HTTPS and says so in the log.
 
 3. Start it:
 
@@ -54,6 +56,7 @@ The web UI is in English and Ukrainian and has a built-in help page.
 
    ```bash
    sudo ufw allow from 192.168.1.0/24 to any port 80 proto tcp
+   sudo ufw allow from 192.168.1.0/24 to any port 443 proto tcp
    sudo ufw allow from 192.168.1.0/24 to any port 53
    sudo ufw allow from 192.168.1.0/24 to any port 5353 proto udp
    ```
@@ -64,10 +67,22 @@ The web UI is in English and Ukrainian and has a built-in help page.
 
 Every name has one of two types:
 
-- **Website via proxy.** The name points to this machine, and the proxy on port 80 forwards to the address and port you give. `photos` → `192.168.1.20:8080` opens as `http://photos.local`. HTTP only.
+- **Website via proxy.** The name points to this machine, and the proxy forwards to the address and port you give. `photos` → `192.168.1.20:8080` opens as `http://photos.local` and `https://photos.local`. The target may speak HTTPS itself: `https://192.168.1.20:8443`; its self-signed certificate is accepted.
 - **Device by IP.** The name points straight to an IP, like a hosts file entry. The proxy is not involved, so HTTPS, SSH, SMB and anything else work. Add a non-standard port yourself: `https://nas.local:8443`.
 
-An app that speaks HTTPS itself should be a device.
+Use a device for anything that is not HTTP: SSH, SMB, printers.
+
+## HTTPS
+
+On first start the service creates a root certificate in the `data` volume and then signs a certificate for every name on the fly. Install the root once on each device:
+
+1. Open the Help tab in the UI and press Download the root certificate (or fetch `http://dns.local/ca.crt`).
+2. Install it as a trusted root. The Help tab has steps for Windows, macOS, iPhone and iPad, Android, Linux and Firefox.
+3. Compare the SHA-256 fingerprint shown on the Help tab with the installed one.
+
+The root is name-constrained: it can only vouch for names under `.local` (and `ALT_DOMAIN`) and for private IP ranges, so even a stolen key cannot impersonate an outside site. Removing `ca.key` and `ca.crt` from the volume makes a new root that has to be installed again.
+
+Set `HTTPS_PORT=` (empty) to turn HTTPS and the CA off.
 
 ## Tailscale, once
 
@@ -108,13 +123,14 @@ Set in `.env` next to `docker-compose.yml`:
 |---|---|---|
 | `LAN_IP` | first non-virtual interface | the machine's address on the home network |
 | `HTTP_PORT` | `80` | proxy and UI port |
+| `HTTPS_PORT` | `443` | HTTPS proxy port; empty turns HTTPS and the local CA off |
 | `UI_NAME` | `dns` | the UI opens at `http://<UI_NAME>.local` |
 | `ALT_DOMAIN` | `lan` | extra domain for unicast DNS only; empty turns it off |
 | `UI_PASSWORD` | empty | password for the UI (HTTP Basic, any user name) |
 
 ## Limitations
 
-- HTTP only through the proxy: public certificates are not issued for `.local`. Use the device type for apps with their own HTTPS.
+- HTTPS is trusted only on devices with the root certificate installed. Android apps other than Chrome usually ignore user-installed roots.
 - If the network you connect from uses the same subnet as home, routes overlap and home addresses may not open.
 - Without `UI_PASSWORD`, anyone on the home network or in the tailnet can change names.
 - Tested on Linux (Orange Pi) with Docker. Client devices are only partly tested so far.

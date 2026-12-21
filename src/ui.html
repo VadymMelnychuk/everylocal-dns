@@ -22,7 +22,7 @@
   header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-bottom: 1.5rem; }
   h1 { font-size: 1.6rem; margin: 0; margin-right: auto; }
   h2 { font-size: 1.05rem; margin: 1.5rem 0 .5rem; }
-  h2:first-child { margin-top: 0; }
+  [data-only] > h2:first-child { margin-top: 0; }
   nav, .lang { display: flex; gap: .25rem; }
   nav a, .lang button { color: var(--soft); font-weight: 600; text-decoration: none; padding: .35rem .7rem; border-radius: 7px; border: 1px solid transparent; }
   nav a[aria-current="page"], .lang button[aria-pressed="true"] { color: var(--text); background: var(--card); border-color: var(--line); }
@@ -62,6 +62,7 @@
   dl { margin: .4rem 0; }
   dt { font-weight: 600; margin-top: .6rem; }
   dd { margin: .15rem 0 0 1.4rem; }
+  a.button { display: inline-flex; align-items: center; height: 2.6rem; padding: 0 1rem; border-radius: 7px; background: var(--accent); color: var(--on-accent); text-decoration: none; margin: .4rem 0; }
   [hidden] { display: none !important; }
   @media (max-width: 44rem) {
     form { grid-template-columns: 1fr; }
@@ -105,7 +106,7 @@
 
     <section class="card"><ul id="list"><li class="soft" data-t="loading">Loading…</li></ul></section>
 
-    <p class="soft" data-t="moreHelp">How names work at home and over Tailscale: <a href="#help">Help</a>.</p>
+    <p class="soft" data-t="moreHelp">How names work at home, over Tailscale and with HTTPS: <a href="#help">Help</a>.</p>
   </div>
 
   <section id="helpPage" class="card" hidden>
@@ -116,11 +117,11 @@
       <h2>Сайт чи пристрій</h2>
       <dl>
         <dt>Сайт через проксі</dt>
-        <dd>Ім’я веде на цю машину, а проксі на порту 80 пересилає запит на вказану адресу й порт. Так <code>http://photos.local</code> відкриває застосунок на <code>192.168.1.20:8080</code>. Працює лише HTTP. Ціль може бути на будь-якій машині в мережі.</dd>
+        <dd>Ім’я веде на цю машину, а проксі пересилає запит на вказану адресу й порт. Так <code>http://photos.local</code> і <code>https://photos.local</code> відкривають застосунок на <code>192.168.1.20:8080</code>. Ціль може бути на будь-якій машині в мережі, і сама може говорити HTTPS: тоді вкажи <code>https://192.168.1.20:8443</code>.</dd>
         <dt>Пристрій за IP</dt>
         <dd>Ім’я просто веде на вказаний IP, як запис у файлі hosts. Проксі не бере участі, тож працює будь-що: HTTPS, SSH, SMB, принтер. Нестандартний порт пишеш сам: <code>https://nas.local:8443</code>.</dd>
       </dl>
-      <p>Застосунок, який сам говорить HTTPS, додавай як пристрій: проксі HTTPS не обробляє.</p>
+      <p>Сайт через проксі зручніший: адреса без порту і довірений сертифікат (див. «HTTPS» нижче). Пристрій потрібен для всього, що не HTTP: SSH, SMB, принтер.</p>
 
       <h2>Лише домашня мережа</h2>
       <ol>
@@ -147,6 +148,28 @@
       <p>Імена інших пристроїв домашньої мережі, як-от <code>homeassistant.local</code>, теж працюють через Tailscale: сервіс сам питає їх по mDNS.</p>
       <p>Обмеження: якщо мережа, з якої ти підключаєшся, теж <code data-v="subnet"></code>, маршрути перетнуться і домашні адреси можуть не відкриватися.</p>
 
+      <div data-if="https">
+        <h2>HTTPS і кореневий сертифікат</h2>
+        <p>Сервіс сам є локальним центром сертифікації: для кожного сайту він видає сертифікат на льоту. Щоб браузер йому довіряв, один раз встанови на пристрій кореневий сертифікат.</p>
+        <p><a class="button" href="/ca.crt">Завантажити кореневий сертифікат</a></p>
+        <p class="soft">Відбиток SHA-256, звір після встановлення: <code data-v="fingerprint"></code></p>
+        <dl>
+          <dt>Windows</dt>
+          <dd>Відкрий файл → «Установити сертифікат» → «Поточний користувач» → «Помістити всі сертифікати в таке сховище» → «Довірені кореневі центри сертифікації». Chrome і Edge беруть його звідти. Перезапусти браузер.</dd>
+          <dt>macOS</dt>
+          <dd>Відкрий файл, він додасться до «Зв’язки ключів». Двічі клацни сертифікат → «Довіра» → «Під час використання цього сертифіката: Завжди довіряти».</dd>
+          <dt>iPhone та iPad</dt>
+          <dd>Відкрий цю сторінку в Safari й натисни кнопку вище, дозволь завантажити профіль. Параметри → «Профіль завантажено» → «Встановити». Потім Параметри → Загальні → Про пристрій → «Параметри довіри до сертифікатів» і ввімкни everylocal-dns.</dd>
+          <dt>Android</dt>
+          <dd>Налаштування → Безпека → «Шифрування й облікові дані» → «Встановити сертифікат» → «Сертифікат ЦС» (шлях залежить від виробника). Chrome довірятиме, більшість інших застосунків ні.</dd>
+          <dt>Linux</dt>
+          <dd><code>sudo cp everylocal-dns-ca.crt /usr/local/share/ca-certificates/ &amp;&amp; sudo update-ca-certificates</code>. Chrome і Firefox на Linux мають власне сховище: імпортуй сертифікат у їхніх налаштуваннях як центр сертифікації.</dd>
+          <dt>Firefox</dt>
+          <dd>Якщо не довіряє: Налаштування → Приватність і захист → Сертифікати → «Переглянути сертифікати» → «Центри сертифікації» → «Імпортувати», познач «довіряти для вебсайтів».</dd>
+        </dl>
+        <p>Цей сертифікат може засвідчувати лише імена в <code>.local</code> (і <code data-v="alt"></code>) та приватні IP, тож ним не можна підробити сторонній сайт. Ключ лежить у томі <code>data</code> на цій машині.</p>
+      </div>
+
       <h2>Безпека</h2>
       <p>Без пароля змінювати імена може кожен, хто є в домашній мережі або в tailnet. Пароль задається змінною <code>UI_PASSWORD</code> у <code>docker-compose.yml</code>.</p>
     </div>
@@ -158,11 +181,11 @@
       <h2>Website or device</h2>
       <dl>
         <dt>Website via proxy</dt>
-        <dd>The name points to this machine, and the proxy on port 80 forwards the request to the address and port you give. So <code>http://photos.local</code> opens the app at <code>192.168.1.20:8080</code>. HTTP only. The target can be any machine on the network.</dd>
+        <dd>The name points to this machine, and the proxy forwards the request to the address and port you give. So <code>http://photos.local</code> and <code>https://photos.local</code> open the app at <code>192.168.1.20:8080</code>. The target can be any machine on the network and may speak HTTPS itself: then give <code>https://192.168.1.20:8443</code>.</dd>
         <dt>Device by IP</dt>
         <dd>The name simply points to the IP, like a line in a hosts file. The proxy is not involved, so anything works: HTTPS, SSH, SMB, a printer. Add a non-standard port yourself: <code>https://nas.local:8443</code>.</dd>
       </dl>
-      <p>An app that speaks HTTPS itself should be added as a device: the proxy does not handle HTTPS.</p>
+      <p>A website via proxy is handier: no port in the address and a trusted certificate (see HTTPS below). Use a device for anything that is not HTTP: SSH, SMB, a printer.</p>
 
       <h2>Home network only</h2>
       <ol>
@@ -189,6 +212,28 @@
       <p>Names of other devices on the home network, such as <code>homeassistant.local</code>, also work over Tailscale: the service looks them up over mDNS.</p>
       <p>Limitation: if the network you connect from is also <code data-v="subnet"></code>, the routes overlap and home addresses may not open.</p>
 
+      <div data-if="https">
+        <h2>HTTPS and the root certificate</h2>
+        <p>The service is its own local certificate authority: it issues a certificate for every website on the fly. For browsers to trust it, install the root certificate on each device once.</p>
+        <p><a class="button" href="/ca.crt">Download the root certificate</a></p>
+        <p class="soft">SHA-256 fingerprint, compare after installing: <code data-v="fingerprint"></code></p>
+        <dl>
+          <dt>Windows</dt>
+          <dd>Open the file → Install Certificate → Current User → Place all certificates in the following store → Trusted Root Certification Authorities. Chrome and Edge use it from there. Restart the browser.</dd>
+          <dt>macOS</dt>
+          <dd>Open the file; it is added to Keychain Access. Double-click the certificate → Trust → When using this certificate: Always Trust.</dd>
+          <dt>iPhone and iPad</dt>
+          <dd>Open this page in Safari, tap the button above and allow the profile download. Settings → Profile Downloaded → Install. Then Settings → General → About → Certificate Trust Settings and turn on everylocal-dns.</dd>
+          <dt>Android</dt>
+          <dd>Settings → Security → Encryption &amp; credentials → Install a certificate → CA certificate (the path varies by maker). Chrome will trust it; most other apps will not.</dd>
+          <dt>Linux</dt>
+          <dd><code>sudo cp everylocal-dns-ca.crt /usr/local/share/ca-certificates/ &amp;&amp; sudo update-ca-certificates</code>. Chrome and Firefox on Linux keep their own store: import the certificate as an authority in their settings.</dd>
+          <dt>Firefox</dt>
+          <dd>If it does not trust it: Settings → Privacy &amp; Security → Certificates → View Certificates → Authorities → Import, tick “trust to identify websites”.</dd>
+        </dl>
+        <p>This certificate can only vouch for names under <code>.local</code> (and <code data-v="alt"></code>) and for private IPs, so it cannot impersonate an outside site. Its key stays in the <code>data</code> volume on this machine.</p>
+      </div>
+
       <h2>Security</h2>
       <p>Without a password, anyone on the home network or in the tailnet can change names. Set one with <code>UI_PASSWORD</code> in <code>docker-compose.yml</code>.</p>
     </div>
@@ -206,9 +251,9 @@ const T = {
     loading: 'Завантажую…', empty: 'Поки порожньо. Додай перше ім’я вище.', offline: 'Сервіс не відповідає.',
     stHost: 'лише ім’я', stUp: 'працює', stDown: 'не відповідає',
     confirmDel: (n) => `Видалити ${n}.local?`,
-    hintSite: 'Вкажи адресу застосунку з портом. Відкриватиметься як http://ім’я.local, порт пам’ятати не треба. Лише HTTP.',
+    hintSite: 'Вкажи адресу застосунку з портом. Відкриватиметься як http://ім’я.local і https://ім’я.local, порт пам’ятати не треба.',
     hintHost: 'Вкажи лише IP. Ім’я веде прямо на нього, протокол будь-який; нестандартний порт допишеш у браузері сам.',
-    moreHelp: 'Як імена працюють вдома і через Tailscale: <a href="#help">Довідка</a>.',
+    moreHelp: 'Як імена працюють вдома, через Tailscale і по HTTPS: <a href="#help">Довідка</a>.',
   },
   en: {
     title: 'Local names', navNames: 'Names', navHelp: 'Help',
@@ -217,15 +262,16 @@ const T = {
     loading: 'Loading…', empty: 'Nothing here yet. Add the first name above.', offline: 'The service is not responding.',
     stHost: 'name only', stUp: 'up', stDown: 'not responding',
     confirmDel: (n) => `Delete ${n}.local?`,
-    hintSite: 'Give the app’s address with its port. It opens as http://name.local, no port to remember. HTTP only.',
+    hintSite: 'Give the app’s address with its port. It opens as http://name.local and https://name.local, no port to remember.',
     hintHost: 'Give just the IP. The name points straight to it, any protocol; add a non-standard port in the browser yourself.',
-    moreHelp: 'How names work at home and over Tailscale: <a href="#help">Help</a>.',
+    moreHelp: 'How names work at home, over Tailscale and with HTTPS: <a href="#help">Help</a>.',
   },
 };
 const saved = localStorage.getItem('lang');
 let lang = T[saved] ? saved : /^uk\b/i.test(navigator.language) ? 'uk' : 'en';
 const t = (k) => T[lang][k];
 let port = '';
+let tlsPort = null; // HTTPS port suffix, null while HTTPS is off
 let names = null;
 
 function el(tag, props = {}, ...kids) {
@@ -267,7 +313,8 @@ function showHint() {
 
 function row(e) {
   const title = e.kind === 'site'
-    ? el('a', { href: `http://${e.name}.local${port}/`, target: '_blank', rel: 'noopener', textContent: `${e.name}.local` })
+    ? el('a', { href: tlsPort !== null && location.protocol === 'https:' ? `https://${e.name}.local${tlsPort}/` : `http://${e.name}.local${port}/`,
+        target: '_blank', rel: 'noopener', textContent: `${e.name}.local` })
     : el('strong', { textContent: `${e.name}.local` });
   const state = e.kind === 'host' ? ['soft', t('stHost')] : e.up ? ['soft', t('stUp')] : ['down', t('stDown')];
   const del = el('button', { type: 'button', className: 'small', textContent: t('del') });
@@ -301,10 +348,12 @@ async function load() {
   try {
     const s = await api('GET');
     port = s.port;
+    tlsPort = s.https ? s.https.port : null;
     names = s.names;
-    const vals = { ip: s.ip, subnet: s.subnet, alt: s.altDomain };
+    const vals = { ip: s.ip, subnet: s.subnet, alt: s.altDomain, fingerprint: s.https?.fingerprint };
     for (const n of document.querySelectorAll('[data-v]')) n.textContent = vals[n.dataset.v] ?? '';
     for (const n of document.querySelectorAll('[data-if="alt"]')) n.hidden = !s.altDomain;
+    for (const n of document.querySelectorAll('[data-if="https"]')) n.hidden = !s.https;
   } catch { names = false; }
   render();
 }
